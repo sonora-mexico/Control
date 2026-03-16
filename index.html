@@ -3,52 +3,271 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Estación de Salud - Aleyda Esquer</title>
+    <title>MedControl - Aleyda Esquer</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        body { background-color: #020617; color: #f8fafc; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        .medical-card { background: #0f172a; border: 1px solid #1e293b; border-radius: 1rem; }
-        .input-pro { background: #1e293b; border: 1px solid #334155; border-radius: 0.5rem; padding: 0.75rem; width: 100%; color: #60a5fa; font-weight: bold; }
-        .label-pro { color: #94a3b8; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; display: block; }
-        .scan-line { height: 2px; background: #22c55e; position: absolute; width: 100%; animation: scan 3s infinite linear; }
-        @keyframes scan { 0% { top: 0%; opacity: 0; } 50% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+        :root { --slate-dark: #020617; --accent: #3b82f6; }
+        body { background-color: var(--slate-dark); color: #f8fafc; font-family: 'Inter', system-ui, sans-serif; }
+        .med-panel { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(10px); border: 1px solid #1e293b; border-radius: 1.25rem; }
+        .med-input { background: #1e293b; border: 1px solid #334155; border-radius: 0.75rem; padding: 0.85rem; width: 100%; color: #60a5fa; font-weight: 800; font-size: 1.1rem; }
+        .med-input:focus { border-color: var(--accent); ring: 2px; outline: none; }
+        .label-med { color: #64748b; font-size: 0.65rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.4rem; display: block; }
+        .scan-bar { height: 3px; background: #22c55e; position: absolute; width: 100%; animation: scanning 3s infinite; box-shadow: 0 0 15px #22c55e; }
+        @keyframes scanning { 0% { top: 0%; } 50% { top: 100%; } 100% { top: 0%; } }
+        .status-pill { padding: 2px 8px; border-radius: 99px; font-size: 10px; font-weight: 800; }
     </style>
 </head>
-<body class="p-4 md:p-10 pb-20">
+<body class="p-4 md:p-10">
 
-    <div class="max-w-5xl mx-auto">
-        <header class="flex flex-col md:flex-row justify-between items-center mb-10 border-b border-slate-800 pb-8 gap-4">
-            <div class="text-center md:text-left">
-                <h1 class="text-3xl font-black tracking-tighter text-white uppercase">Terminal de Auditoría Médica</h1>
-                <p class="text-blue-500 font-mono text-xs font-bold">UNIDAD AUTÓNOMA GERIÁTRICA 2026</p>
+    <div class="max-w-6xl mx-auto">
+        <header class="flex flex-col md:flex-row justify-between items-center mb-12 border-b border-slate-800 pb-8 gap-6">
+            <div class="flex items-center gap-4">
+                <div class="bg-blue-600 p-3 rounded-xl font-black text-2xl shadow-lg shadow-blue-900/40">MC</div>
+                <div>
+                    <h1 class="text-3xl font-black tracking-tighter uppercase leading-none">MedControl</h1>
+                    <p class="text-blue-500 font-mono text-[10px] tracking-widest mt-1">SISTEMA MÉDICO AUTÓNOMO 2026</p>
+                </div>
             </div>
-            <div class="text-center md:text-right border-l-0 md:border-l-2 border-blue-900 pl-0 md:pl-6">
+            <div class="text-center md:text-right">
+                <p class="text-xs text-slate-500 uppercase font-bold tracking-[0.3em]">Creador Titular</p>
                 <p class="text-2xl font-serif italic text-white">Aleyda Esquer</p>
-                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Directora de Control Clínico</p>
             </div>
         </header>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
             
             <div class="lg:col-span-4 space-y-6">
-                <section class="medical-card p-6 border-t-4 border-blue-600">
-                    <h2 class="text-sm font-black mb-6 flex items-center gap-2 text-white italic">
-                        <span class="bg-blue-600 w-2 h-4 block"></span> REGISTRO BIOMÉTRICO
-                    </h2>
+                <section class="med-panel p-6 border-t-4 border-blue-600">
+                    <h2 class="text-xs font-black mb-6 text-blue-400 uppercase tracking-widest">Revisión de Parámetros</h2>
                     <div class="space-y-4">
                         <div>
-                            <label class="label-pro">Peso Actual (kg)</label>
-                            <input type="number" id="wInput" class="input-pro" placeholder="00.0">
+                            <label class="label-med">Peso Corpóreo (kg)</label>
+                            <input type="number" id="peso" class="med-input" placeholder="00.0">
                         </div>
-                        <div class="grid grid-cols-2 gap-3">
+                        <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label class="label-pro">Sistólica</label>
-                                <input type="number" id="sys" class="input-pro" placeholder="120">
+                                <label class="label-med">Sistólica (MAX)</label>
+                                <input type="number" id="sys" class="med-input" placeholder="120">
                             </div>
                             <div>
-                                <label class="label-pro">Diastólica</label>
-                                <input type="number" id="dia" class="input-pro" placeholder="80">
+                                <label class="label-med">Diastólica (MIN)</label>
+                                <input type="number" id="dia" class="med-input" placeholder="80">
                             </div>
                         </div>
                         <div>
+                            <label class="label-med">Circunferencia Abdominal (cm)</label>
+                            <input type="number" id="cintura" class="med-input" placeholder="90">
+                        </div>
+                        <button onclick="registrarTodo()" class="w-full bg-blue-600 hover:bg-blue-500 py-4 rounded-xl font-black text-sm uppercase tracking-widest transition-all shadow-xl shadow-blue-900/20">
+                            Actualizar Auditoría
+                        </button>
+                    </div>
+                </section>
+
+                <section class="med-panel p-6">
+                    <h2 class="text-xs font-black mb-4 text-emerald-500 uppercase tracking-widest">Bóveda de Fármacos</h2>
+                    <div id="medList" class="space-y-2 max-h-48 overflow-y-auto mb-4 pr-2"></div>
+                    <div class="flex gap-2">
+                        <input type="text" id="mNom" class="med-input text-xs" placeholder="Nombre">
+                        <input type="text" id="mHor" class="med-input text-xs w-24" placeholder="00:00">
+                        <button onclick="addMed()" class="bg-emerald-600 px-4 rounded-lg font-bold">+</button>
+                    </div>
+                </section>
+            </div>
+
+            <div class="lg:col-span-8 space-y-6">
+                <section class="med-panel p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xs font-black text-slate-400 uppercase tracking-widest italic">Tendencia Clínica de Peso</h2>
+                        <span class="status-pill bg-blue-900/40 text-blue-400 border border-blue-500/30">Historial de 7 Días</span>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="evolucionChart"></canvas>
+                    </div>
+                </section>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="med-panel overflow-hidden relative group">
+                        <div class="aspect-video bg-black flex items-center justify-center relative">
+                            <video id="v" class="w-full h-full object-cover opacity-30" autoplay playsinline></video>
+                            <div id="scanLine" class="scan-bar hidden"></div>
+                            <button id="btnScan" onclick="activarSensor()" class="absolute bg-white/10 backdrop-blur-md border border-white/20 px-6 py-2 rounded-full font-bold text-[10px] uppercase tracking-widest hover:bg-white/20 transition">Activar Sensor Óptico</button>
+                        </div>
+                        <div class="p-3 bg-slate-900 flex justify-between font-mono text-[9px] text-slate-500">
+                            <span>SISTEMA: ACTIVO</span>
+                            <span>VERSIÓN: MC-2.0</span>
+                        </div>
+                    </div>
+
+                    <div class="med-panel p-6 border-l-4 border-blue-500">
+                        <h2 class="text-xs font-black mb-4 text-white uppercase italic tracking-tighter">Plan de Salud Paso a Paso</h2>
+                        <div id="planTxt" class="text-xs space-y-3 text-slate-400 leading-relaxed">
+                            Cargando última configuración guardada...
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="exportarWhatsApp()" class="w-full bg-slate-800 hover:bg-slate-700 py-5 rounded-2xl font-black text-xs uppercase tracking-[0.2em] transition-all border border-slate-700 flex items-center justify-center gap-4">
+                    <span>📱</span> Compartir Reporte con Médico / Familiar
+                </button>
+            </div>
+        </div>
+
+        <footer class="mt-20 text-center pb-10">
+            <p class="text-[10px] text-slate-600 font-mono tracking-[0.5em] uppercase">MedControl | Auditoría de Salud Autónoma | Creado por Aleyda Esquer</p>
+        </footer>
+    </div>
+
+    <script>
+        let dataStore = JSON.parse(localStorage.getItem('mc_data')) || [];
+        let meds = JSON.parse(localStorage.getItem('mc_meds')) || [];
+        let chart;
+
+        // --- INICIALIZACIÓN ---
+        window.onload = () => {
+            initChart();
+            renderMeds();
+            if(dataStore.length > 0) {
+                const last = dataStore[dataStore.length - 1];
+                document.getElementById('peso').value = last.peso;
+                document.getElementById('sys').value = last.sys;
+                document.getElementById('dia').value = last.dia;
+                document.getElementById('cintura').value = last.cintura;
+                generarPlan(last);
+            }
+        };
+
+        function initChart() {
+            const ctx = document.getElementById('evolucionChart').getContext('2d');
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dataStore.map(d => d.date),
+                    datasets: [{
+                        label: 'Peso',
+                        data: dataStore.map(d => d.peso),
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 4,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: '#1e293b' }, ticks: { color: '#64748b', font: { size: 10 } } },
+                        x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        // --- LÓGICA DE DATOS ---
+        function registrarTodo() {
+            const peso = parseFloat(document.getElementById('peso').value);
+            const sys = parseInt(document.getElementById('sys').value);
+            const dia = parseInt(document.getElementById('dia').value);
+            const cintura = document.getElementById('cintura').value;
+            const date = new Date().toLocaleDateString('es-MX', {day:'2-digit', month:'short'});
+
+            if(!peso || !sys) return alert("Por favor complete los campos obligatorios.");
+
+            const entry = { peso, sys, dia, cintura, date };
+            dataStore.push(entry);
+            if(dataStore.length > 7) dataStore.shift();
+
+            localStorage.setItem('mc_data', JSON.stringify(dataStore));
+            
+            updateChart();
+            generarPlan(entry);
+            
+            // Sonido de confirmación (Opcional)
+            if(sys > 140) {
+                const audio = new Audio('https://www.soundjay.com/buttons/beep-01a.mp3');
+                audio.play();
+            }
+        }
+
+        function updateChart() {
+            chart.data.labels = dataStore.map(d => d.date);
+            chart.data.datasets[0].data = dataStore.map(d => d.peso);
+            chart.update();
+        }
+
+        function generarPlan(entry) {
+            const plan = document.getElementById('planTxt');
+            let alerta = entry.sys > 135 ? "🔴 PRESIÓN ELEVADA" : "🟢 ESTADO ÓPTIMO";
+            let color = entry.sys > 135 ? "text-red-500" : "text-emerald-500";
+            
+            plan.innerHTML = `
+                <div class="bg-slate-800/50 p-3 rounded-lg border border-slate-700">
+                    <p class="font-black ${color} mb-1">${alerta}</p>
+                    <p>Revisión semanal: Su peso se ha estabilizado en ${entry.peso}kg.</p>
+                </div>
+                <div class="space-y-2 mt-4">
+                    <p><strong>Meta Nutricional:</strong> Dieta baja en sodio, enfoque en proteína magra.</p>
+                    <p><strong>Actividad:</strong> Caminata de 20 min antes de las 10 AM.</p>
+                    <p><strong>Control:</strong> Próximo pesaje en 24h, ayuno total de 8h.</p>
+                </div>
+            `;
+        }
+
+        // --- GESTIÓN DE MEDICAMENTOS ---
+        function addMed() {
+            const n = document.getElementById('mNom').value;
+            const h = document.getElementById('mHor').value;
+            if(n && h) {
+                meds.push({n, h});
+                localStorage.setItem('mc_meds', JSON.stringify(meds));
+                renderMeds();
+                document.getElementById('mNom').value = '';
+                document.getElementById('mHor').value = '';
+            }
+        }
+
+        function renderMeds() {
+            document.getElementById('medList').innerHTML = meds.map((m, i) => `
+                <div class="flex justify-between items-center bg-slate-800/40 p-3 rounded-xl border border-slate-700">
+                    <div>
+                        <p class="text-[10px] text-blue-400 font-black uppercase">${m.h}</p>
+                        <p class="text-xs font-bold text-white">${m.n}</p>
+                    </div>
+                    <button onclick="delMed(${i})" class="text-slate-600 hover:text-red-500 transition">×</button>
+                </div>
+            `).join('');
+        }
+
+        function delMed(i) {
+            meds.splice(i,1);
+            localStorage.setItem('mc_meds', JSON.stringify(meds));
+            renderMeds();
+        }
+
+        // --- SENSOR ---
+        async function activarSensor() {
+            try {
+                const s = await navigator.mediaDevices.getUserMedia({video:true});
+                document.getElementById('v').srcObject = s;
+                document.getElementById('btnScan').classList.add('hidden');
+                document.getElementById('scanLine').classList.remove('hidden');
+                setTimeout(() => { document.getElementById('scanLine').classList.add('hidden'); }, 5000);
+            } catch(e) { alert("Acceso a sensores denegado."); }
+        }
+
+        // --- WHATSAPP ---
+        function exportarWhatsApp() {
+            const last = dataStore[dataStore.length - 1];
+            if(!last) return alert("No hay datos para exportar.");
+            const mStr = meds.map(x => `• ${x.n} (${x.h})`).join('\n');
+            const msg = `🩺 MEDCONTROL - REPORTE DE SALUD\n----------------------------\nResponsable: Aleyda Esquer\nPeso: ${last.peso}kg\nPresión: ${last.sys}/${last.dia}\nCintura: ${last.cintura}cm\n\nMEDICAMENTOS:\n${mStr}\n----------------------------\nGenerado por Unidad de Auditoría Autónoma.`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`);
+        }
+    </script>
+</body>
+</html>
